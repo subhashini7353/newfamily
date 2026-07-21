@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patil Family Vault</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SCREEN 1: WELCOME SCREEN --- */
+        #welcome-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3000;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;
+        }
+
+        .welcome-card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 30px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .welcome-card h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .family-photo-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .family-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .welcome-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-welcome-open {
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 16px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 280px;
+            justify-content: center;
+        }
+
+        .btn-welcome-open:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-change-photo {
+            background: rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-change-photo:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* --- SCREEN 2: LOGIN SCREEN --- */
+        #login-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .login-card h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .login-card p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .login-input:focus {
+            border-color: var(--accent);
+        }
+
+        .login-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-btn:hover {
+            background: #2563eb;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- SCREEN 3: VAULT CONTENT --- */
+        #vault-content {
+            display: none;
+        }
+
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .member-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px -3px rgba(0,0,0,0.08);
+            border-color: var(--accent);
+        }
+
+        .member-photo-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 10px auto 20px auto;
+            border: 3px solid #f1f5f9;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: border-color 0.2s;
+        }
+
+        .member-card:hover .member-photo-container {
+            border-color: var(--accent);
+        }
+
+        .member-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-card h3 {
+            font-size: 19px;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .doc-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .btn-open {
+            background: #f1f5f9;
+            color: var(--primary);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .member-card:hover .btn-open {
+            background: var(--accent);
+            color: white;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .btn-back {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #0f172a;
+        }
+
+        .btn-add {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background: #2563eb;
+        }
+
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 350px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px 10px 35px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .document-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .document-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+        }
+
+        .image-container {
+            width: 100%;
+            height: 190px;
+            background-color: #f8fafc;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .expand-overlay {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(15, 23, 42, 0.75);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .image-container:hover .expand-overlay {
+            opacity: 1;
+        }
+
+        .doc-info {
+            padding: 16px;
+        }
+
+        .doc-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .doc-placeholder {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 1px solid #fca5a5;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- MODALS --- */
+        .form-modal {
+            display: none;
+            position: fixed;
+            z-index: 2500;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            color: var(--text-main);
+        }
+
+        .form-card h3 {
+            margin-bottom: 15px;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: var(--text-main);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 4000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            max-width: 95%;
+            max-height: 85vh;
+            border-radius: 6px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            object-fit: contain;
+            animation: zoomIn 0.2s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            color: white;
+            font-size: 38px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-view">
+        <div class="welcome-card">
+            <h1>Welcome Family!</h1>
+            <div class="family-photo-container">
+                <img id="familyMainPhoto" src="family_photo.png" alt="Our Family" onerror="this.src='https://via.placeholder.com/600x250?text=Our+Family+Photo'">
+            </div>
+            <div class="welcome-actions">
+                <button class="btn-welcome-open" onclick="goToLogin()">Open 📂</button>
+                <button class="btn-change-photo" onclick="triggerFamilyPhotoUpload()">📷 Change Family Photo</button>
+                <!-- Hidden file input for family photo -->
+                <input type="file" id="familyPhotoInput" accept="image/*" style="display: none;" onchange="handleFamilyPhotoUpload(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-view">
+        <div class="login-card">
+            <h2 style="font-size: 28px; margin-bottom: 5px;">🔑</h2>
+            <h2>Family Vault Lock</h2>
+            <p>Please enter your family password to access sensitive documents</p>
+            <input type="password" id="passwordField" class="login-input" placeholder="Enter Password" onkeypress="handleKeyPress(event)">
+            <button class="login-btn" onclick="checkPassword()">Unlock Vault</button>
+            <div id="error-msg" class="error-message">Incorrect password. Access denied.</div>
+        </div>
+    </div>
+
+    <!-- MAIN VAULT CONTENT -->
+    <div id="vault-content">
+        <nav class="navbar">
+            <h1>🗂️ Personal Family Vault</h1>
+            <button class="btn-back" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);" onclick="lockVault()">🔒 Lock Vault</button>
+        </nav>
+
+        <div class="container">
+
+            <main id="home-view" class="view-section active">
+                <div class="dashboard-header">
+                    <h2>Select a Family Member</h2>
+                    <p>Access and search stored identity documents, bank details, and insurance policies</p>
+                </div>
+
+                <div class="members-grid">
+                    <div class="member-card" onclick="showDocuments('baswanth', 'Baswanthraya Patil')">
+                        <div class="member-photo-container">
+                            <img src="baswanth.png" alt="Baswanthraya Patil" onerror="this.src='https://via.placeholder.com/120x120?text=BP'">
+                        </div>
+                        <h3>Baswanthraya Patil</h3>
+                        <div class="doc-count" id="count-baswanth">0 Stored Documents</div>
+                        <button class="btn-open">View Records →</button>
+                    </div>
+
+                    <div class="member-card" onclick="showDocuments('gouramma', 'Gouramma Patil')">
+                        <div class="member-photo-container">
+                            <img src="gouramma.png" alt="Gouramma Patil" onerror="this.src='https://via.placeholder.com/120x120?text=GP'">
+                        </div>
+                        <h3>Gouramma Patil</h3>
+                        <div class="doc-count" id="count-gouramma">0 Stored Documents</div>
+                        <button class="btn-open">View Records →</button>
+                    </div>
+
+                    <div class="member-card" onclick="showDocuments('chandana', 'Chandana')">
+                        <div class="member-photo-container">
+                            <img src="chandana.png" alt="Chandana" onerror="this.src='https://via.placeholder.com/120x120?text=CH'">
+                        </div>
+                        <h3>Chandana</h3>
+                        <div class="doc-count" id="count-chandana">0 Stored Documents</div>
+                        <button class="btn-open">View Records →</button>
+                    </div>
+
+                    <div class="member-card" onclick="showDocuments('subhashini', 'Subhashini')">
+                        <div class="member-photo-container">
+                            <img src="subhashini.png" alt="Subhashini" onerror="this.src='https://via.placeholder.com/120x120?text=SU'">
+                        </div>
+                        <h3>Subhashini</h3>
+                        <div class="doc-count" id="count-subhashini">0 Stored Documents</div>
+                        <button class="btn-open">View Records →</button>
+                    </div>
+                </div>
+            </main>
+
+            <main id="docs-view" class="view-section">
+                <div class="controls-bar">
+                    <button class="btn-back" onclick="showHome()">← Back to Members</button>
+                    <h2 id="current-member-name" style="font-size: 20px; color: var(--primary);">Documents</h2>
+                    <div class="search-container">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="docSearch" placeholder="Search this member's docs..." onkeyup="searchDocs()">
+                    </div>
+                    <button class="btn-add" onclick="openAddModal()">+ Add Document</button>
+                </div>
+
+                <div id="docs-grid-container" class="docs-grid"></div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- ADD DOCUMENT MODAL FORM -->
+    <div id="addModal" class="form-modal">
+        <div class="form-card">
+            <h3>Add New Document</h3>
+            <div class="form-group">
+                <label for="docTitleInput">Document Title</label>
+                <input type="text" id="docTitleInput" placeholder="e.g., Passport, Aadhaar, Insurance">
+            </div>
+            <div class="form-group">
+                <label for="docSubInput">Document ID / Notes</label>
+                <input type="text" id="docSubInput" placeholder="e.g., ID: XXXX-XXXX-XXXX">
+            </div>
+            <div class="form-group">
+                <label for="docImageInput">Upload Photo</label>
+                <input type="file" id="docImageInput" accept="image/*">
+            </div>
+            <div class="form-actions">
+                <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+                <button class="btn-save" onclick="saveNewDocument()">Save Document</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" class="modal" onclick="closeLightbox()">
+        <span class="modal-close" onclick="closeLightbox()">&times;</span>
+        <img class="modal-content" id="lightbox-img" alt="Enlarged Document">
+    </div>
+
+    <script>
+        const defaultVaultData = {
+            baswanth: [
+                { id: '1', title: 'Aadhaar Card', sub: '[Aadhaar Redacted]', img: 'Screenshot 2026-07-14 154836.png' },
+                { id: '2', title: 'PAN Card', sub: 'ID Number: -----', img: 'Screenshot 2026-07-14 161100.png' },
+                { id: '3', title: 'Bank Passbook', sub: 'A/C Number: -----', img: 'Screenshot 2026-07-14 152850.png' },
+                { id: '4', title: 'Star Health Insurance', sub: 'Policy Number: -----', img: 'Screenshot 2026-07-14 161206.png' }
+            ],
+            gouramma: [
+                { id: '5', title: 'Aadhaar Card', sub: '[Aadhaar Redacted]', img: 'Screenshot 2026-07-14 161317.png' },
+                { id: '6', title: 'PAN Card', sub: 'ID Number: -----', img: 'Screenshot 2026-07-14 161253.png' },
+                { id: '7', title: 'Bank Passbook', sub: 'A/C Number: -----', img: 'Screenshot 2026-07-14 152819.png' },
+                { id: '8', title: 'Star Health Insurance', sub: 'Policy Number: -----', img: 'Screenshot 2026-07-14 161106.png' }
+            ],
+            chandana: [
+                { id: '9', title: 'Aadhaar Card', sub: '[Aadhaar Redacted]', img: 'https://via.placeholder.com/350x180?text=Aadhaar+Card' },
+                { id: '10', title: 'PAN Card', sub: 'ID Number: -----', img: 'Screenshot 2026-07-14 161422.png' },
+                { id: '11', title: 'Bank Passbook', sub: 'A/C Number: -----', img: 'Screenshot 2026-07-14 152843.png' },
+                { id: '12', title: 'Star Health Insurance', sub: 'Policy Number: -----', img: 'Screenshot 2026-07-14 161149.png' }
+            ],
+            subhashini: [
+                { id: '13', title: 'Aadhaar Card', sub: '[Aadhaar Redacted]', img: 'Screenshot 2026-07-14 152747.png' },
+                { id: '14', title: 'PAN Card', sub: 'ID Number: -----', img: 'Screenshot 2026-07-14 161303.png' },
+                { id: '15', title: 'Bank Passbook', sub: 'A/C Number: -----', img: 'Screenshot 2026-07-14 152831.png' },
+                { id: '16', title: 'Star Health Insurance', sub: 'Policy Number: -----', img: 'Screenshot 2026-07-14 161411.png' }
+            ]
+        };
+
+        let vaultData = {};
+        let activeMemberId = '';
+
+        function loadVaultData() {
+            // Load documents
+            const savedData = localStorage.getItem('patil_vault_data');
+            if (savedData) {
+                try {
+                    vaultData = JSON.parse(savedData);
+                } catch(e) {
+                    vaultData = defaultVaultData;
+                }
+            } else {
+                vaultData = defaultVaultData;
+                saveVaultData();
+            }
+            updateDocCounts();
+
+            // Load saved family photo if available
+            const savedFamilyPhoto = localStorage.getItem('patil_family_photo');
+            if (savedFamilyPhoto) {
+                document.getElementById('familyMainPhoto').src = savedFamilyPhoto;
+            }
+        }
+
+        function saveVaultData() {
+            localStorage.setItem('patil_vault_data', JSON.stringify(vaultData));
+            updateDocCounts();
+        }
+
+        function updateDocCounts() {
+            for (let member in vaultData) {
+                const countElem = document.getElementById('count-' + member);
+                if (countElem) {
+                    countElem.textContent = `${vaultData[member].length} Stored Documents`;
+                }
+            }
+        }
+
+        /* --- Family Photo Upload Handling --- */
+        function triggerFamilyPhotoUpload() {
+            document.getElementById('familyPhotoInput').click();
+        }
+
+        function handleFamilyPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newPhotoUrl = e.target.result;
+                    document.getElementById('familyMainPhoto').src = newPhotoUrl;
+                    localStorage.setItem('patil_family_photo', newPhotoUrl);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function goToLogin() {
+            document.getElementById('welcome-view').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('welcome-view').style.display = 'none';
+                document.getElementById('login-view').style.display = 'flex';
+            }, 500);
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('passwordField').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (password.trim() !== '') {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('vault-content').style.display = 'block';
+                errorMsg.style.display = 'none';
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') checkPassword();
+        }
+
+        function lockVault() {
+            document.getElementById('vault-content').style.display = 'none';
+            document.getElementById('login-view').style.display = 'flex';
+            document.getElementById('passwordField').value = '';
+        }
+
+        function showDocuments(memberId, name) {
+            activeMemberId = memberId;
+            document.getElementById('home-view').classList.remove('active');
+            document.getElementById('docs-view').classList.add('active');
+            document.getElementById('current-member-name').textContent = name + "'s Documents";
+            renderMemberDocs();
+        }
+
+        function renderMemberDocs() {
+            const container = document.getElementById('docs-grid-container');
+            container.innerHTML = '';
+
+            const docs = vaultData[activeMemberId] || [];
+            docs.forEach(doc => {
+                const card = document.createElement('div');
+                card.className = 'document-card';
+                card.id = `doc-card-${doc.id}`;
+                card.innerHTML = `
+                    <div class="image-container" onclick="openLightbox('${doc.img}')">
+                        <img src="${doc.img}" alt="${doc.title}" onerror="this.src='https://via.placeholder.com/350x180?text=No+Image+Found'">
+                        <div class="expand-overlay">🔍 Click to Expand</div>
+                    </div>
+                    <div class="doc-info">
+                        <div class="doc-title">${doc.title}</div>
+                        <div class="doc-placeholder">${doc.sub || ''}</div>
+                        <button class="btn-delete" onclick="deleteDocument('${doc.id}')">🗑️ Delete Document</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showHome() {
+            document.getElementById('docs-view').classList.remove('active');
+            document.getElementById('home-view').classList.add('active');
+            document.getElementById('docSearch').value = '';
+        }
+
+        function openAddModal() {
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+            document.getElementById('docTitleInput').value = '';
+            document.getElementById('docSubInput').value = '';
+            document.getElementById('docImageInput').value = '';
+        }
+
+        function saveNewDocument() {
+            const title = document.getElementById('docTitleInput').value.trim();
+            const sub = document.getElementById('docSubInput').value.trim();
+            const imageInput = document.getElementById('docImageInput');
+
+            if (!title) {
+                alert('Please enter a document title.');
+                return;
+            }
+
+            const newDoc = {
+                id: Date.now().toString(),
+                title: title,
+                sub: sub,
+                img: 'https://via.placeholder.com/350x180?text=No+Image+Provided'
+            };
+
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    newDoc.img = e.target.result;
+                    vaultData[activeMemberId].push(newDoc);
+                    saveVaultData();
+                    renderMemberDocs();
+                    closeAddModal();
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                vaultData[activeMemberId].push(newDoc);
+                saveVaultData();
+                renderMemberDocs();
+                closeAddModal();
+            }
+        }
+
+        function deleteDocument(docId) {
+            if (confirm('Are you sure you want to delete this document?')) {
+                vaultData[activeMemberId] = vaultData[activeMemberId].filter(doc => doc.id !== docId);
+                saveVaultData();
+                renderMemberDocs();
+            }
+        }
+
+        function searchDocs() {
+            const query = document.getElementById('docSearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.document-card');
+            cards.forEach(card => {
+                const title = card.querySelector('.doc-title').textContent.toLowerCase();
+                if (title.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        window.onload = loadVaultData;
+    </script>
+</body>
+</html>

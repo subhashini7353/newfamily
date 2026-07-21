@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Vault & Document Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container Views */
+        .view-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+
+        .view-container.active {
+            display: block;
+        }
+
+        /* Header Styles */
+        .app-header {
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* Main Content Padding */
+        .content-body {
+            padding: 20px;
+        }
+
+        /* Grid Layouts */
+        .members-grid, .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Cards */
+        .member-card, .document-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background: #fafafa;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .member-card:hover, .document-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .member-photo-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #3498db;
+        }
+
+        .member-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .doc-count {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* Document Card Styles */
+        .document-card .image-container {
+            width: 100%;
+            height: 140px;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            background: #eee;
+            margin-bottom: 10px;
+        }
+
+        .document-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .expand-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .image-container:hover .expand-overlay {
+            opacity: 1;
+        }
+
+        .doc-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .doc-placeholder {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .btn-delete-doc {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-delete-doc:hover {
+            background-color: #cc0000;
+        }
+
+        /* Search Bar */
+        .search-box {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .modal-content h2 {
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Fullscreen Lightbox Modal */
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Home View (Family Members) -->
+    <div id="home-view" class="view-container active">
+        <div class="app-header">
+            <h1>Family Vault</h1>
+            <button class="btn" onclick="openAddMemberModal()">+ Add Member</button>
+        </div>
+        <div class="content-body">
+            <h2>Family Members</h2>
+            <div id="membersGridContainer" class="members-grid">
+                <!-- Member cards will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Documents View -->
+    <div id="docs-view" class="view-container">
+        <div class="app-header">
+            <button class="btn btn-secondary" onclick="showHome()">← Back to Members</button>
+            <h1 id="current-member-name">Documents</h1>
+            <button class="btn" onclick="openAddDocModal()">+ Add Document</button>
+        </div>
+        <div class="content-body">
+            <input type="text" id="docSearch" class="search-box" placeholder="Search documents..." onkeyup="searchDocs()">
+            <div id="allDocGrids">
+                <!-- Document grids per member will render here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="addMemberModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Family Member</h2>
+            <div class="form-group">
+                <label for="newMemberName">Member Name</label>
+                <input type="text" id="newMemberName" placeholder="e.g. Alex">
+            </div>
+            <div class="form-group">
+                <label for="newMemberPhoto">Member Photo</label>
+                <input type="file" id="newMemberPhoto" accept="image/*">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeAddMemberModal()">Cancel</button>
+                <button class="btn" onclick="saveNewMember()">Save Member</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Document Modal -->
+    <div id="addDocModal" class="modal">
+        <div class="modal-content">
+            <h2>Add New Document</h2>
+            <div class="form-group">
+                <label for="newDocTitle">Document Title</label>
+                <input type="text" id="newDocTitle" placeholder="e.g. Passport, Insurance">
+            </div>
+            <div class="form-group">
+                <label for="newDocDetail">Details / Subtitle</label>
+                <input type="text" id="newDocDetail" placeholder="e.g. Expires Dec 2030">
+            </div>
+            <div class="form-group">
+                <label for="newDocPhoto">Document Image / Photo</label>
+                <input type="file" id="newDocPhoto" accept="image/*">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeAddDocModal()">Cancel</button>
+                <button class="btn" onclick="saveNewDocument()">Save Document</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" onclick="closeLightbox(event)">
+        <span class="modal-close">&times;</span>
+        <img id="lightboxImage" src="" alt="Expanded View">
+    </div>
+
+    <script>
+        // Global navigation state
+        let currentMemberId = '';
+
+        function checkPassword() {
+            // Password verification placeholder
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                checkPassword();
+            }
+        }
+
+        function lockVault() {
+            // Lock function
+        }
+
+        function lockVaultAndReturnHome() {
+            // Lock and return home function
+        }
+
+        // Navigation Functions
+        function showHome() {
+            document.getElementById('home-view').classList.add('active');
+            document.getElementById('docs-view').classList.remove('active');
+        }
+
+        function showDocuments(memberId, memberName) {
+            currentMemberId = memberId;
+            document.getElementById('current-member-name').innerText = memberName + "'s Documents";
+            
+            // Hide all document grids
+            const grids = document.querySelectorAll('.docs-grid');
+            grids.forEach(grid => grid.style.display = 'none');
+
+            // Show active member's grid
+            const activeGrid = document.getElementById('grid-' + memberId);
+            if (activeGrid) {
+                activeGrid.style.display = 'grid';
+            }
+
+            document.getElementById('home-view').classList.remove('active');
+            document.getElementById('docs-view').classList.add('active');
+            document.getElementById('docSearch').value = '';
+            searchDocs();
+        }
+
+        // Search Documents Filter
+        function searchDocs() {
+            const filter = document.getElementById('docSearch').value.toLowerCase();
+            const activeGrid = document.getElementById('grid-' + currentMemberId);
+            if (!activeGrid) return;
+
+            const cards = activeGrid.getElementsByClassName('document-card');
+            for (let i = 0; i < cards.length; i++) {
+                const title = cards[i].querySelector('.doc-title').innerText.toLowerCase();
+                const placeholder = cards[i].querySelector('.doc-placeholder').innerText.toLowerCase();
+                if (title.includes(filter) || placeholder.includes(filter)) {
+                    cards[i].style.display = "";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+
+        // Lightbox / Fullscreen Image Viewer
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            if (img) {
+                document.getElementById('lightboxImage').src = img.src;
+                document.getElementById('lightbox').style.display = 'flex';
+            }
+        }
+
+        function closeLightbox(event) {
+            if (event.target.id === 'lightbox' || event.target.className === 'modal-close') {
+                document.getElementById('lightbox').style.display = 'none';
+            }
+        }
+
+        // Add Member Modal Logic
+        function openAddMemberModal() {
+            document.getElementById('addMemberModal').style.display = 'flex';
+        }
+
+        function closeAddMemberModal() {
+            document.getElementById('addMemberModal').style.display = 'none';
+            document.getElementById('newMemberName').value = '';
+            document.getElementById('newMemberPhoto').value = '';
+        }
+
+        function saveNewMember() {
+            const name = document.getElementById('newMemberName').value.trim();
+            const photoInput = document.getElementById('newMemberPhoto');
+
+            if (!name) {
+                alert('Please enter member name');
+                return;
+            }
+
+            const memberId = name.toLowerCase().replace(/\s+/g, '-');
+            let photoSrc = 'https://via.placeholder.com/120x120?text=' + encodeURIComponent(name.substring(0, 2).toUpperCase());
+
+            const createMemberCard = (src) => {
+                // Create Member Card
+                const container = document.getElementById('membersGridContainer');
+                const card = document.createElement('div');
+                card.className = 'member-card';
+                card.id = 'card-' + memberId;
+                card.onclick = () => showDocuments(memberId, name);
+
+                card.innerHTML = `
+                    <div class="member-photo-container">
+                        <img src="${src}" alt="${name}">
+                    </div>
+                    <h3>${name}</h3>
+                    <div class="doc-count">0 Stored Documents</div>
+                    <button class="btn" style="margin-top:10px; width:100%;">View Records →</button>
+                `;
+
+                container.appendChild(card);
+
+                // Create empty document grid for this member
+                const docsContainer = document.getElementById('allDocGrids');
+                const grid = document.createElement('div');
+                grid.className = 'docs-grid';
+                grid.id = 'grid-' + memberId;
+                docsContainer.appendChild(grid);
+
+                closeAddMemberModal();
+            };
+
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    createMemberCard(e.target.result);
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                createMemberCard(photoSrc);
+            }
+        }
+
+        // Add Document Modal Logic
+        function openAddDocModal() {
+            document.getElementById('addDocModal').style.display = 'flex';
+        }
+
+        function closeAddDocModal() {
+            document.getElementById('addDocModal').style.display = 'none';
+            document.getElementById('newDocTitle').value = '';
+            document.getElementById('newDocDetail').value = '';
+            document.getElementById('newDocPhoto').value = '';
+        }
+
+        function saveNewDocument() {
+            const title = document.getElementById('newDocTitle').value.trim();
+            const detail = document.getElementById('newDocDetail').value.trim();
+            const photoInput = document.getElementById('newDocPhoto');
+
+            if (!title) {
+                alert('Please enter a document title');
+                return;
+            }
+
+            const activeGrid = document.getElementById('grid-' + currentMemberId);
+            if (!activeGrid) return;
+
+            const createDocCard = (src) => {
+                const card = document.createElement('div');
+                card.className = 'document-card';
+                card.innerHTML = `
+                    <div class="image-container" onclick="openLightbox(this)">
+                        <img src="${src}" alt="${title}">
+                        <div class="expand-overlay">🔍 Click to Expand</div>
+                    </div>
+                    <div class="doc-info">
+                        <div class="doc-title">${title}</div>
+                        <div class="doc-placeholder">${detail || 'No extra detail'}</div>
+                    </div>
+                    <button class="btn-delete-doc" onclick="deleteDocument(this)">🗑️ Delete Document</button>
+                `;
+                activeGrid.appendChild(card);
+
+                // Update doc count on member card
+                updateDocCount();
+
+                closeAddDocModal();
+            };
+
+            if (photoInput.files && photoInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    createDocCard(e.target.result);
+                };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                createDocCard('https://via.placeholder.com/350x180?text=No+Image+Provided');
+            }
+        }
+
+        // Delete Document Logic
+        function deleteDocument(btnElement) {
+            if (confirm("Are you sure you want to delete this document?")) {
+                const docCard = btnElement.closest('.document-card');
+                docCard.remove();
+                updateDocCount();
+            }
+        }
+
+        // Helper function to update total stored documents
+        function updateDocCount() {
+            const activeGrid = document.getElementById('grid-' + currentMemberId);
+            const memberCard = document.getElementById('card-' + currentMemberId);
+            if (activeGrid && memberCard) {
+                const countElem = memberCard.querySelector('.doc-count');
+                const currentCount = activeGrid.querySelectorAll('.document-card').length;
+                countElem.innerText = `${currentCount} Stored Documents`;
+            }
+        }
+    </script>
+</body>
+</html>
